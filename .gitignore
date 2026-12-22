@@ -1,0 +1,12 @@
+# build outputs
+/bin/
+/dist/
+/installer/bin/
+/installer/obj/
+/build/res/*.res
+# generated Windows resources (build.ps1)
+*.syso
+# downloaded intel data (build/fetch-data.ps1)
+/build/data/
+# reference copy of https://github.com/safing/portmaster (not part of this repository)
+/portmaster-kod/

@@ -1,0 +1,12 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.9.1</ProductVersion>
+    <OutputName>Dockport-$(ProductVersion)-x64</OutputName>
+    <DefineConstants>ProductVersion=$(ProductVersion);BinDir=$(MSBuildThisFileDirectory)..\bin;RootDir=$(MSBuildThisFileDirectory)..;IconFile=$(MSBuildThisFileDirectory)..\build\icon\dockport.ico</DefineConstants>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <SuppressValidation>false</SuppressValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

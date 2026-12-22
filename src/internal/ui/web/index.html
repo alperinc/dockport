@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dockport</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="frame">
+<aside class="rail">
+  <a class="logo" href="#/" aria-label="Dockport genel bakış"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M3 20h28M7 14h20M12 8h10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></a>
+  <nav aria-label="Bölümler">
+    <a href="#/" data-route="overview"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span class="lb">Genel</span></a>
+    <a href="#/connections" data-route="connections"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="lb">Bağlantı</span></a>
+    <a href="#/apps" data-route="apps"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="lb">Uygulama</span></a>
+    <a href="#/devices" data-route="devices"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h14v9H2zM6 18h6M9 14v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg></span><span class="lb">Cihaz</span></a>
+    <a href="#/dns" data-route="dns"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><span class="lb">DNS</span></a>
+    <a href="#/firewall" data-route="firewall"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="lb">Duvar</span></a>
+    <a href="#/lists" data-route="lists"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="lb">Listeler</span></a>
+    <a href="#/history" data-route="history"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lb">Geçmiş</span></a>
+    <a href="#/about" data-route="about"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="lb">Hakkında</span></a>
+  </nav>
+</aside>
+<div class="work">
+  <div class="topbar">
+    <form id="g-form" role="search" class="gsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="g-q" aria-label="Bağlantılarda ara" placeholder="Uygulama, domain veya IP ara…" autocomplete="off"></form>
+    <span class="wordmark">dockport</span>
+  </div>
+
+<main>
+  <section id="view-overview" class="view">
+    <div class="ovgrid">
+    <div class="ovmain">
+    <header class="vh"><h1>Genel bakış</h1><span class="muted" id="ov-updated"></span></header>
+    <div class="tiles">
+      <div class="tile"><span class="tl">Açık bağlantı</span><span class="tv" id="ov-live">–</span><span class="ts" id="ov-live-sub"></span></div>
+      <div class="tile"><span class="tl">Uygulama</span><span class="tv" id="ov-apps">–</span><span class="ts">şu an internette</span></div>
+      <div class="tile"><span class="tl">Trafik · 24 sa</span><span class="tv" id="ov-recv">–</span><span class="ts" id="ov-sent"></span></div>
+      <div class="tile bad"><span class="tl">Engellenen · 1 sa</span><span class="tv" id="ov-blocked">–</span><span class="ts" id="ov-blocked-sub"></span></div>
+    </div>
+    <div class="card">
+      <h2>Bağlantılar <span class="muted">· son 10 dakika, 10 sn aralık</span>
+        <span class="legend"><i class="sw ok"></i>Yeni bağlantı <i class="sw bad"></i>Engellenen deneme</span></h2>
+      <div class="chart" id="ov-chart" role="img" aria-label="Son 10 dakikada yeni ve engellenen bağlantı sayıları"></div>
+      <div class="tip" id="ov-tip" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Son kararlar <a class="more" href="#/connections">Tüm bağlantılar →</a></h2>
+      <div class="tablewrap flat"><table class="tbl" id="ov-dec">
+        <thead><tr><th>Uygulama</th><th>Hedef</th><th>Konum</th><th>Karar</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Son DNS sorguları</h2>
+        <ul class="list" id="ov-dns"></ul>
+      </div>
+      <div class="card">
+        <h2>Bağlantıların ülkeleri <span class="muted">· şu anda</span></h2>
+        <ol class="bars" id="ov-countries"></ol>
+      </div>
+    </div>
+    </div>
+    <aside class="ovside" aria-label="Durum ve hızlı işlemler">
+      <div class="card">
+        <div class="mode"><span class="mdot" id="ov-mode-dot"></span><div><strong id="ov-mode-t">–</strong><div class="muted" id="ov-mode-s"></div></div></div>
+        <div class="swrow"><span>Güvenlik duvarı</span><button type="button" role="switch" aria-checked="false" class="sw-btn needs-token" id="ov-sw-fw" aria-label="Güvenlik duvarı"><span></span></button></div>
+        <div class="swrow"><span>Sor modu</span><button type="button" role="switch" aria-checked="false" class="sw-btn needs-token" id="ov-sw-ask" aria-label="Sor modu"><span></span></button></div>
+      </div>
+      <div class="card">
+        <h2 class="cap">Şu an internette <span class="muted">açık · 24 sa veri</span></h2>
+        <ul class="live" id="ov-top"></ul>
+        <a class="more" href="#/apps">Tüm uygulamalar →</a>
+      </div>
+      <div class="card">
+        <h2 class="cap">Dikkat</h2>
+        <ul class="att" id="ov-att"></ul>
+      </div>
+    </aside>
+    </div>
+  </section>
+
+  <!-- Listeler -->
+  <section id="view-lists" class="view" hidden>
+    <header class="vh"><h1>Listeler</h1><span class="muted">Reklam, telemetri, zararlı yazılım ve oltalama listeleri; engellemez, işaretler</span>
+      <div class="actions">
+        <button type="button" id="ls-update" class="needs-token">Şimdi güncelle</button>
+      </div>
+    </header>
+    <div class="banner" id="ls-ro" hidden>Salt okunur görünüm. Güncelleme ve ayar için Başlat menüsündeki <strong>Dockport</strong> uygulamasını kullanın.</div>
+    <div class="card fwstate" id="ls-state">
+      <div><strong id="ls-state-t">–</strong><div class="muted" id="ls-state-s"></div></div>
+      <label class="chk"><input type="checkbox" id="ls-auto" class="needs-token"> Haftalık otomatik güncelle</label>
+    </div>
+    <div class="tablewrap"><table class="tbl" id="ls-files">
+      <thead><tr><th>Veri</th><th>Tür</th><th class="num">Kayıt</th><th>Kaynak</th><th>Tarih</th><th>Lisans</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+    <h2 class="sub">Eşleşen DNS sorguları</h2>
+    <div class="filters">
+      <select id="ls-since"><option value="1h">Son 1 saat</option><option value="24h" selected>Son 24 saat</option><option value="168h">Son 7 gün</option><option value="720h">Son 30 gün</option></select>
+      <select id="ls-cat"><option value="">Tüm listeler</option><option value="ads">Reklam</option><option value="telemetry">Telemetri</option><option value="malware">Zararlı</option><option value="phishing">Oltalama</option></select>
+      <span class="muted" id="ls-count"></span>
+    </div>
+    <div class="tablewrap"><table class="tbl" id="ls-hits">
+      <thead><tr><th>Domain</th><th>Liste</th><th class="num">Sorgu</th><th>Uygulamalar</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted hint">Listeler yalnızca işaretleme içindir. Bir domaini engellemek için satırdaki düğmeyi kullanın; Güvenlik duvarı sayfasında domain kuralı oluşur ve geri alınabilir.</p>
+  </section>
+
+  <!-- Bağlantılar -->
+  <section id="view-connections" class="view" hidden>
+    <header class="vh"><h1>Ağ etkinliği</h1><span class="muted" id="na-sub"></span>
+      <div class="actions">
+        <button type="button" id="cn-pause" class="ghost">Duraklat</button>
+        <a class="btn ghost" id="na-csv" href="/api/v1/export/live?format=csv">CSV</a>
+        <a class="btn ghost" id="na-json" href="/api/v1/export/live?format=json">JSON</a>
+      </div>
+    </header>
+    <div class="na-top">
+      <div class="seg" role="group" aria-label="Zaman kapsamı" id="na-scope">
+        <button type="button" data-s="live" aria-pressed="true">Açık bağlantılar</button>
+        <button type="button" data-s="10m" aria-pressed="false">10 dk</button>
+        <button type="button" data-s="1h" aria-pressed="false">1 sa</button>
+        <button type="button" data-s="24h" aria-pressed="false">24 sa</button>
+        <button type="button" data-s="168h" aria-pressed="false">7 gün</button>
+      </div>
+      <div class="chips" id="na-chips"></div>
+    </div>
+    <form class="na-search" id="na-form" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="cn-q" aria-label="Bağlantılarda ara" placeholder="Uygulama, domain, IP, port, ülke veya kuruluş ara · yazdıkça süzer" autocomplete="off">
+    </form>
+    <div class="na-filters">
+      <details class="dd" data-f="verdict"><summary>Karar</summary><div class="ddm"></div></details>
+      <details class="dd" data-f="org"><summary>Sağlayıcı</summary><div class="ddm"></div></details>
+      <details class="dd" data-f="country"><summary>Ülke</summary><div class="ddm"></div></details>
+      <details class="dd" data-f="domain"><summary>Domain</summary><div class="ddm"></div></details>
+      <details class="dd" data-f="app"><summary>Uygulama</summary><div class="ddm"></div></details>
+      <details class="dd" data-f="more"><summary>Diğer</summary><div class="ddm">
+        <div class="ddh">Protokol</div>
+        <label class="ddo"><input type="checkbox" data-f="proto" value="tcp"> TCP</label>
+        <label class="ddo"><input type="checkbox" data-f="proto" value="udp"> UDP</label>
+        <div class="ddh">Yön</div>
+        <label class="ddo"><input type="checkbox" data-f="dir" value="out"> Giden</label>
+        <label class="ddo"><input type="checkbox" data-f="dir" value="in"> Gelen</label>
+        <div class="ddh">Görünüm</div>
+        <label class="ddo"><input type="checkbox" id="cn-loop" checked> Yerel döngüyü (127.0.0.1) gizle</label>
+        <label class="ddo"><input type="checkbox" id="cn-scan" checked> Dockport'un cihaz taramasını gizle</label>
+      </div></details>
+      <span class="spacer"></span>
+      <label class="sel">Grupla <select id="na-group"><option value="">Gruplama yok</option><option value="domain">Domain</option><option value="app">Uygulama</option><option value="country">Ülke</option><option value="org">Sağlayıcı</option></select></label>
+      <label class="sel">Sırala <select id="na-sort"><option value="new">En yeni</option><option value="old">En eski</option><option value="bytes">En çok veri</option><option value="app">Uygulama (A–Z)</option><option value="domain">Domain (A–Z)</option></select></label>
+    </div>
+    <div class="card na-chart">
+      <h2><span id="na-chart-t">Bağlantılar</span> <span class="legend"><i class="sw ok"></i>Bağlantı <i class="sw bad"></i>Engellenen deneme</span></h2>
+      <div class="chart" id="na-chart" role="img" aria-label="Bağlantıların zamana göre dağılımı"></div>
+      <div class="tip" id="na-tip" hidden></div>
+    </div>
+    <div class="na-res"><span id="cn-count"></span><span class="pager" id="na-pager"></span></div>
+    <div class="na-list" id="na-list" role="list"></div>
+    <div class="na-res end"><span></span><span class="pager" id="na-pager2"></span></div>
+  </section>
+
+  <!-- Uygulamalar -->
+  <section id="view-apps" class="view" hidden>
+    <header class="vh"><h1>Uygulamalar</h1><span class="muted" id="ap-sub"></span>
+      <div class="actions">
+        <a class="btn ghost" href="/api/v1/export/usage?format=csv&amp;since=24h">CSV</a>
+        <a class="btn ghost" href="/api/v1/export/usage?format=json&amp;since=24h">JSON</a>
+      </div>
+    </header>
+    <div class="na-top">
+      <div class="seg" role="group" aria-label="Uygulama kümesi" id="ap-seg">
+        <button type="button" data-s="active" aria-pressed="true" title="Son 10 dakikada bağlantısı, DNS sorgusu veya engellenen denemesi olan uygulamalar">Etkin · 10 dk <span class="segn" id="ap-n-active"></span></button>
+        <button type="button" data-s="rules" aria-pressed="false">Kuralı olan <span class="segn" id="ap-n-rules"></span></button>
+        <button type="button" data-s="all" aria-pressed="false">Son 7 gün <span class="segn" id="ap-n-all"></span></button>
+      </div>
+    </div>
+    <form class="na-search" id="ap-form" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" id="ap-q" aria-label="Uygulama ara" placeholder="Uygulama adı, servis veya yol ara" autocomplete="off">
+    </form>
+    <div class="apgrid" id="ap-grid" role="list"></div>
+  </section>
+
+  <section id="view-app" class="view" hidden>
+    <nav class="crumbs" aria-label="Konum"><a href="#/apps">Uygulamalar</a> <span aria-hidden="true">›</span> <span id="ad-crumb"></span></nav>
+    <div class="card adhead">
+      <div class="adid">
+        <span class="avatar big" id="ad-av"></span>
+        <div class="adtx">
+          <h1 id="ad-name"></h1>
+          <dl class="kv adkv">
+            <dt>Program</dt><dd id="ad-exe"></dd>
+            <dt>Yol</dt><dd class="mono" id="ad-path"></dd>
+            <dt>Servis</dt><dd id="ad-svc"></dd>
+            <dt>Açık bağlantı</dt><dd id="ad-open"></dd>
+            <dt>Ağ geçmişi</dt><dd id="ad-hist"></dd>
+          </dl>
+        </div>
+      </div>
+      <div class="adstats">
+        <div class="adst"><span class="tv" id="ad-conns">–</span><span class="ts">Bağlantı · 24 sa</span></div>
+        <div class="adst"><span class="tv" id="ad-blk">–</span><span class="ts">Engellenen · 24 sa</span></div>
+        <div class="adst"><span class="tv" id="ad-recv">–</span><span class="ts">Alınan · 24 sa</span></div>
+        <div class="adst"><span class="tv" id="ad-sent">–</span><span class="ts">Gönderilen · 24 sa</span></div>
+      </div>
+    </div>
+    <div class="adgrid">
+      <div class="admain">
+        <div class="card">
+          <h2>Bağlantılar <span class="muted" id="ad-ccount"></span>
+            <span class="more"><a id="ad-na" href="#/connections">Ağ etkinliğinde aç →</a></span></h2>
+          <div class="na-filters">
+            <div class="seg" role="group" aria-label="Zaman" id="ad-scope">
+              <button type="button" data-s="live" aria-pressed="true">Açık</button>
+              <button type="button" data-s="1h" aria-pressed="false">1 sa</button>
+              <button type="button" data-s="24h" aria-pressed="false">24 sa</button>
+            </div>
+            <label class="sel">Grupla <select id="ad-group"><option value="domain">Domain</option><option value="">Gruplama yok</option><option value="country">Ülke</option></select></label>
+          </div>
+          <div class="na-list" id="ad-list" role="list"></div>
+        </div>
+      </div>
+      <aside class="adside">
+        <div class="card">
+          <h2 class="cap">Uygulamaya özel ayarlar</h2>
+          <div class="setting">
+            <div class="st-h"><strong>İnternet erişimi</strong><span class="muted">Bu uygulamanın giden bağlantıları için kural. Kural yoksa genel davranış geçerli.</span></div>
+            <div class="radios" role="radiogroup" aria-label="İnternet erişimi" id="ad-access">
+              <label class="radio"><input type="radio" name="ad-acc" value="none"><span><strong>Genel davranış</strong><small id="ad-acc-def"></small></span></label>
+              <label class="radio"><input type="radio" name="ad-acc" value="allow"><span><strong>İzin ver</strong><small>Sor modu açıkken bile sorulmadan bağlanır</small></span></label>
+              <label class="radio"><input type="radio" name="ad-acc" value="lan-only"><span><strong>Yalnızca yerel ağ</strong><small>İnternete çıkamaz, evdeki cihazlara bağlanabilir</small></span></label>
+              <label class="radio"><input type="radio" name="ad-acc" value="block"><span><strong>Engelle</strong><small>İnternete ve yerel ağa giden bağlantılar kesilir</small></span></label>
+            </div>
+            <p class="muted hint" id="ad-acc-note"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="cap">En çok bağlandığı yerler <span class="muted">24 sa</span></h2>
+          <ul class="bars" id="ad-top"></ul>
+        </div>
+        <div class="card">
+          <h2 class="cap">Engellenen denemeler <span class="muted">1 sa</span></h2>
+          <ul class="att" id="ad-blocked"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Cihazlar -->
+  <section id="view-devices" class="view" hidden>
+    <header class="vh"><h1>Cihazlar</h1><span class="muted" id="dv-sub"></span></header>
+    <div class="card empty" id="dv-none" hidden>Cihaz taraması yalnızca Dockport masaüstü uygulamasında çalışır.</div>
+    <div id="dv-app">
+      <div class="card">
+        <form class="dvscan" id="dv-form">
+          <label class="sel">Ağ <select id="dv-net"></select></label>
+          <input type="text" id="dv-cidr" hidden aria-label="Taranacak aralık" placeholder="192.168.2.0/24" autocomplete="off" spellcheck="false">
+          <label class="ck" title="Her cihazda yaygın 72 TCP portuna bağlanmayı dener ve SNMP ile sorar"><input type="checkbox" id="dv-ports" checked> Açık portlara da bak</label>
+          <button type="submit" id="dv-scan">Ağı tara</button>
+          <span class="muted" id="dv-stat" role="status"></span>
+          <button type="button" class="linkbtn" id="dv-forget" hidden>Listeyi sil</button>
+        </form>
+        <div class="dvprog" id="dv-prog" role="progressbar" aria-label="Tarama ilerlemesi" aria-valuemin="0" aria-valuemax="100" hidden><span id="dv-bar"></span></div>
+        <div class="dvwatch">
+          <button type="button" role="switch" aria-checked="false" class="sw-btn" id="dv-watch" aria-label="Yeni cihaz bağlanınca haber ver"><span></span></button>
+          <div><strong>Yeni cihaz bağlanınca haber ver</strong><div class="muted" id="dv-watch-s"></div><div class="dvmuted" id="dv-muted" hidden>Windows bildirimleri kapalı, uyarılar ekrana çıkmaz. Açmak için: Windows Ayarlar › Sistem › Bildirimler. Hareketler yine de aşağıya kaydedilir.</div></div>
+        </div>
+        <p class="muted hint">Yalnızca kendi ağınızı tarayın. Tarama yerel ağdan dışarı çıkmaz; sonuçlar bu bilgisayarda, Windows hesabınızda saklanır.</p>
+      </div>
+      <div class="na-top">
+        <div class="seg" role="group" aria-label="Cihaz kümesi" id="dv-seg">
+          <button type="button" data-s="all" aria-pressed="true">Tümü <span class="segn" id="dv-n-all"></span></button>
+          <button type="button" data-s="online" aria-pressed="false">Çevrimiçi <span class="segn" id="dv-n-online"></span></button>
+          <button type="button" data-s="new" aria-pressed="false" title="Bu ağın önceki taramalarında görülmeyen, son 24 saatte ilk kez görülen cihazlar">Yeni <span class="segn" id="dv-n-new"></span></button>
+          <button type="button" data-s="unk" aria-pressed="false" title="“Tanıyorum” diye onaylamadığın cihazlar">Tanımadığım <span class="segn" id="dv-n-unk"></span></button>
+        </div>
+        <label class="sel">Tür <select id="dv-type"><option value="*">Tüm türler</option></select></label>
+        <button type="button" class="linkbtn" id="dv-trustall" hidden></button>
+      </div>
+      <div class="na-search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" id="dv-q" aria-label="Cihaz ara" placeholder="Ad, IP, MAC, üretici, tür veya port ara" autocomplete="off">
+      </div>
+      <div class="na-list" id="dv-list" role="list"></div>
+      <div class="card dvhist">
+        <h2>Son hareketler <span class="muted" id="dv-ev-n"></span></h2>
+        <ul class="dvev" id="dv-ev"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DNS -->
+  <section id="view-dns" class="view" hidden>
+    <header class="vh"><h1>DNS sorguları</h1><span class="muted">Windows DNS istemcisi üzerinden yapılan sorgular</span></header>
+    <div class="filters">
+      <input type="search" id="dn-q" placeholder="Domain, uygulama veya IP ara" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="dn-ok" checked> Yalnızca yanıtlı sorgular</label>
+      <span class="muted" id="dn-count"></span>
+    </div>
+    <div class="tablewrap"><table class="tbl" id="dn-table">
+      <thead><tr><th>Zaman</th><th>Domain</th><th>Tür</th><th>Yanıt</th><th>Uygulama</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Geçmiş -->
+  <section id="view-history" class="view" hidden>
+    <header class="vh"><h1>Geçmiş</h1><span class="muted">Bu bilgisayarda saklanır, 30 gün sonra silinir</span></header>
+    <form class="filters" id="hs-form">
+      <select id="hs-kind"><option value="connections">Bağlantılar</option><option value="dns">DNS sorguları</option></select>
+      <input type="search" id="hs-q" placeholder="Uygulama, domain veya IP" autocomplete="off">
+      <select id="hs-since"><option value="1h">Son 1 saat</option><option value="24h" selected>Son 24 saat</option><option value="168h">Son 7 gün</option><option value="720h">Son 30 gün</option></select>
+      <select id="hs-proto" class="conn-only"><option value="">Tüm protokoller</option><option value="tcp">TCP</option><option value="udp">UDP</option></select>
+      <select id="hs-dir" class="conn-only"><option value="">Her yön</option><option value="out">Giden</option><option value="in">Gelen</option></select>
+      <button type="submit">Ara</button>
+      <a class="btn ghost" id="hs-csv" href="#">CSV</a>
+      <a class="btn ghost" id="hs-json" href="#">JSON</a>
+      <span class="muted" id="hs-count"></span>
+    </form>
+    <div class="tablewrap"><table class="tbl" id="hs-table"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Güvenlik duvarı -->
+  <section id="view-firewall" class="view" hidden>
+    <header class="vh"><h1>Güvenlik duvarı</h1>
+      <div class="actions">
+        <button type="button" id="fw-undo" class="ghost needs-token">Son değişikliği geri al</button>
+        <a class="btn ghost" href="/api/v1/firewall/export">Yedekle</a>
+        <label class="btn ghost needs-token" id="fw-import-l">Yedekten yükle<input type="file" id="fw-import" accept=".json,application/json" hidden></label>
+      </div>
+    </header>
+    <div class="banner" id="fw-ro" hidden>Salt okunur görünüm. Kuralları değiştirmek için Başlat menüsündeki <strong>Dockport</strong> uygulamasını kullanın (tarayıcıdan değişiklik yapılamaz).</div>
+    <div class="fwstate card" id="fw-state">
+      <div><strong id="fw-state-t">–</strong><div class="muted" id="fw-state-s"></div></div>
+      <button type="button" id="fw-toggle" class="needs-token">–</button>
+    </div>
+    <div class="card askcard" id="ask-card">
+      <div class="fwstate">
+        <div><strong id="ask-t">Sor modu</strong>
+          <div class="muted" id="ask-s">Kuralı olmayan uygulamaların internet bağlantısı durdurulur ve size sorulur. Yerel ağ ve Windows servisleri etkilenmez.</div></div>
+        <button type="button" id="ask-toggle" class="needs-token">–</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="ask-auto" class="needs-token"> Windows bileşenlerine otomatik izin ver (Windows klasörü ve Microsoft Defender)</label>
+      <p class="muted hint" id="ask-note"></p>
+      <div id="ask-prompts-w" hidden>
+        <h2>İzin bekleyen uygulamalar <span class="badge" id="ask-count"></span></h2>
+        <div class="tablewrap"><table class="tbl" id="ask-table">
+          <thead><tr><th>Uygulama</th><th>Son hedef</th><th class="num">Deneme</th><th>Son deneme</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="card" id="bl-card">
+      <h2>Engellenen bağlantılar <span class="muted">· son 1 saat, yalnızca Dockport kurallarınca</span> <span class="badge" id="bl-count"></span></h2>
+      <div class="tablewrap"><table class="tbl" id="bl-table">
+        <thead><tr><th>Son deneme</th><th>Uygulama</th><th>Hedef</th><th>Konum / ağ</th><th class="num">Deneme</th><th>Neden</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <form class="card fwform" id="fw-form">
+      <h2>Yeni kural</h2>
+      <div class="filters">
+        <select id="fw-kind"><option value="app">Uygulama</option><option value="domain">Domain</option><option value="ip">IP / CIDR</option></select>
+        <input type="search" id="fw-target" placeholder="C:\Program Files\…\uygulama.exe" autocomplete="off" required>
+        <select id="fw-dir"><option value="out">Giden</option><option value="in">Gelen</option><option value="both">Her iki yön</option></select>
+        <select id="fw-action"><option value="block">Engelle</option><option value="lan-only">Yalnızca yerel ağ</option><option value="allow">İzin ver (sor modu)</option></select>
+        <button type="submit" class="needs-token">Ekle</button>
+      </div>
+      <p class="muted hint" id="fw-hint"></p>
+    </form>
+    <div class="tablewrap"><table class="tbl" id="fw-table">
+      <thead><tr><th>Durum</th><th>Tür</th><th>Hedef</th><th>Eylem</th><th>Yön</th><th class="num">WFP filtresi</th><th>Eklenme</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="card fwlog">
+      <h2>Değişiklik günlüğü</h2>
+      <ul class="list" id="fw-log"></ul>
+    </div>
+  </section>
+
+  <!-- Hakkında -->
+  <section id="view-about" class="view" hidden>
+    <header class="vh"><h1>Hakkında</h1></header>
+    <div class="card prose">
+      <p><strong>Dockport</strong> <span id="ab-version"></span>: Windows için yerel ağ izleyici.</p>
+      <ul>
+        <li>Hesap gerektirmez, buluta bağlanmaz, telemetri göndermez. Bu arayüz yalnızca kendi servisine (<code>127.0.0.1</code>) bağlanır.</li>
+        <li>Veriler yalnızca bu bilgisayarda tutulur: <code>C:\ProgramData\Dockport\history.db</code> (yalnızca SYSTEM ve yöneticiler erişebilir).</li>
+        <li>Veri kaynakları Windows'un kendi imzalı bileşenleridir: IP Helper API ve ETW (DNS-Client, Kernel-Network, Kernel-Process). Çekirdek sürücüsü kurulmaz; Secure Boot ve sürücü imzası etkilenmez.</li>
+        <li>Güvenlik duvarı, Windows Filtreleme Platformu (WFP) üzerinde <em>dinamik</em> bir oturum kullanır: Dockport servisi durduğunda, çöktüğünde veya kaldırıldığında Windows tüm Dockport filtrelerini kendiliğinden siler. Windows Güvenlik Duvarı kuralları değiştirilmez; Dockport yalnızca ek engel koyar.</li>
+        <li>Kaldırma: Ayarlar › Uygulamalar › Dockport › Kaldır (geçmiş ve kurallar korunur). Hepsini silmek için yönetici olarak <code>msiexec /x Dockport-&lt;sürüm&gt;-x64.msi PURGEDATA=1</code>.</li>
+      </ul>
+      <h2>Lisans</h2>
+      <p>GPL-3.0-or-later. Dockport, Portmaster (Safing ICS Technologies GmbH, GPL-3.0) kaynak kodundan yararlanır; Safing ile bağlantılı değildir. Ayrıntılar kurulum dizinindeki <code>LICENSE</code> ve <code>THIRD_PARTY_NOTICES.md</code> dosyalarındadır.</p>
+      <h2>Servis durumu</h2>
+      <dl class="kv" id="ab-status"></dl>
+    </div>
+  </section>
+</main>
+  <div class="pill" role="toolbar" aria-label="Hızlı denetimler">
+    <button type="button" id="pl-fw" class="pb needs-token" aria-pressed="false" title="Güvenlik duvarı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg><span class="sr">Güvenlik duvarı</span></button>
+    <a href="#/" class="pb big" title="Genel bakış"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="sr">Genel bakış</span></a>
+    <button type="button" id="pl-ask" class="pb needs-token" aria-pressed="false" title="Sor modu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg><span class="sr">Sor modu</span></button>
+    <button type="button" id="pl-pause" class="pb" aria-pressed="false" title="Canlı yenilemeyi duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span class="sr">Canlı yenilemeyi duraklat</span></button>
+  </div>
+</div>
+</div>
+<footer class="statusbar">
+  <div class="sb-mode"><strong id="sb-mode">–</strong><span id="sb-sub"></span></div>
+  <div class="sb-f"><span class="sb-l">SERVİS</span><span class="sb-v svc" id="svc"><span class="dot"></span><span id="svc-text">Bağlanıyor…</span></span></div>
+  <div class="sb-f"><span class="sb-l">KURALLAR</span><span class="sb-v" id="sb-rules">–</span></div>
+  <div class="sb-f"><span class="sb-l">LİSTELER</span><span class="sb-v" id="sb-lists">–</span></div>
+  <div class="attrib"><a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a></div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-t"></span><button type="button" class="ghost" id="toast-undo" hidden>Geri al</button></div>
+<script src="app.js"></script>
+</body>
+</html>

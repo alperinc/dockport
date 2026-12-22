@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dockport MSI (WiX Toolset 5, MS-RL).
+  Installs to Program Files (writable only by administrators) so the LocalSystem
+  service binary cannot be replaced by a standard user.
+
+  Uninstall keeps the local history in %ProgramData%\Dockport.
+  Remove it too with:  msiexec /x Dockport-<ver>-x64.msi PURGEDATA=1
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="Dockport"
+           Manufacturer="Dockport"
+           Version="$(ProductVersion)"
+           UpgradeCode="E84413EB-5A60-49ED-ABD1-69066E7A69E4"
+           Scope="perMachine"
+           InstallerVersion="500"
+           Language="1055"
+           Codepage="1254">
+    <SummaryInformation Description="Dockport - yerel ağ izleyici" />
+    <MajorUpgrade DowngradeErrorMessage="Daha yeni bir Dockport sürümü zaten kurulu." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Close the window and the tray icon (WM_CLOSE, then terminate after 5 s) so files are not in use. -->
+    <util:CloseApplication Id="CloseDockportUI" Target="dockport-ui.exe" CloseMessage="yes" EndSessionMessage="no"
+                           RebootPrompt="no" TerminateProcess="0" Timeout="5" />
+
+    <Icon Id="DockportIcon.exe" SourceFile="$(BinDir)\dockport-ui.exe" />
+    <Property Id="ARPPRODUCTICON" Value="DockportIcon.exe" />
+    <Property Id="ARPCOMMENTS" Value="Yerel ağ izleme: bağlantılar, DNS, geçmiş. Hesap ve bulut gerektirmez." />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- Windows 10 or later, 64-bit -->
+    <Launch Condition="VersionNT64 AND VersionNT &gt;= 603" Message="Dockport, Windows 10/11 x64 gerektirir." />
+
+    <!-- Data folder path, persisted so uninstall can find it (AppSearch). -->
+    <Property Id="DATADIR">
+      <RegistrySearch Id="DataDirSearch" Root="HKLM" Key="Software\Dockport" Name="DataDir" Type="raw" />
+    </Property>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Dockport">
+
+        <Component Id="ServiceExe" Bitness="always64">
+          <File Id="DockportExe" Source="$(BinDir)\dockport.exe" KeyPath="yes" />
+          <ServiceInstall Id="DockportService"
+                          Name="Dockport"
+                          DisplayName="Dockport"
+                          Description="Dockport yerel ağ izleme servisi (bağlantılar, DNS, geçmiş). Buluta veri göndermez."
+                          Type="ownProcess"
+                          Start="auto"
+                          ErrorControl="normal"
+                          Account="LocalSystem"
+                          Arguments="service"
+                          Vital="yes">
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="none" RestartServiceDelayInSeconds="5" ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="DockportServiceControl" Name="Dockport" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+
+        <Component Id="UiExe" Bitness="always64">
+          <File Id="DockportUiExe" Source="$(BinDir)\dockport-ui.exe" KeyPath="yes">
+            <Shortcut Id="DockportShortcut" Directory="ProgramMenuFolder" Name="Dockport" Description="Ağ bağlantılarını izle"
+                      WorkingDirectory="INSTALLFOLDER" Icon="DockportIcon.exe" Advertise="yes" />
+          </File>
+          <!-- Notification-area icon (ask-mode prompts, risky domains) at sign-in; removed on uninstall. -->
+          <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Dockport" Type="string"
+                         Value="&quot;[INSTALLFOLDER]dockport-ui.exe&quot; -tray" />
+        </Component>
+
+        <Component Id="DocLicense" Bitness="always64">
+          <File Id="License" Source="$(RootDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+        </Component>
+        <Component Id="DocNotices" Bitness="always64">
+          <File Id="Notices" Source="$(RootDir)\THIRD_PARTY_NOTICES.md" Name="THIRD_PARTY_NOTICES.md" KeyPath="yes" />
+        </Component>
+        <Component Id="DocReadme" Bitness="always64">
+          <File Id="Readme" Source="$(RootDir)\README.md" Name="README.md" KeyPath="yes" />
+        </Component>
+
+        <Directory Id="DataFolder" Name="data">
+          <Component Id="DataGeoCountry" Bitness="always64"><File Id="GeoCountry" Source="$(RootDir)\build\data\dbip-country-lite.mmdb" KeyPath="yes" /></Component>
+          <Component Id="DataGeoAsn" Bitness="always64"><File Id="GeoAsn" Source="$(RootDir)\build\data\dbip-asn-lite.mmdb" KeyPath="yes" /></Component>
+          <Component Id="DataAds" Bitness="always64"><File Id="ListAds" Source="$(RootDir)\build\data\ads-adguard-dns.txt" KeyPath="yes" /></Component>
+          <Component Id="DataTelemetry" Bitness="always64"><File Id="ListTelemetry" Source="$(RootDir)\build\data\telemetry-windowsspyblocker.txt" KeyPath="yes" /></Component>
+          <Component Id="DataMalware" Bitness="always64"><File Id="ListMalware" Source="$(RootDir)\build\data\malware-urlhaus.txt" KeyPath="yes" /></Component>
+          <Component Id="DataPhishing" Bitness="always64"><File Id="ListPhishing" Source="$(RootDir)\build\data\phishing.txt" KeyPath="yes" /></Component>
+        </Directory>
+
+        <Component Id="DataDirRegistry" Bitness="always64">
+          <RegistryValue Root="HKLM" Key="Software\Dockport" Name="DataDir" Type="string" Value="[CommonAppDataFolder]Dockport" KeyPath="yes" />
+          <util:RemoveFolderEx On="uninstall" Property="DATADIR" Condition="PURGEDATA=1" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Dockport" Level="1">
+      <ComponentRef Id="ServiceExe" />
+      <ComponentRef Id="UiExe" />
+      <ComponentRef Id="DocLicense" />
+      <ComponentRef Id="DocNotices" />
+      <ComponentRef Id="DocReadme" />
+      <ComponentRef Id="DataDirRegistry" />
+      <ComponentRef Id="DataGeoCountry" />
+      <ComponentRef Id="DataGeoAsn" />
+      <ComponentRef Id="DataAds" />
+      <ComponentRef Id="DataTelemetry" />
+      <ComponentRef Id="DataMalware" />
+      <ComponentRef Id="DataPhishing" />
+    </Feature>
+  </Package>
+</Wix>

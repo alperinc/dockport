@@ -1,0 +1,29 @@
+#pragma code_page(65001)
+#include <winver.h>
+1 ICON "../icon/dockport.ico"
+1 24 "dockport.manifest"
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,9,1,0
+PRODUCTVERSION 0,9,1,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041F04B0"
+    BEGIN
+      VALUE "CompanyName", "Dockport"
+      VALUE "FileDescription", "Dockport ağ izleyici servisi ve komut satırı"
+      VALUE "FileVersion", "0.9.1"
+      VALUE "InternalName", "dockport"
+      VALUE "LegalCopyright", "GPL-3.0-or-later"
+      VALUE "OriginalFilename", "dockport.exe"
+      VALUE "ProductName", "Dockport"
+      VALUE "ProductVersion", "0.9.1"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x041F, 1200
+  END
+END
