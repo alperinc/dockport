@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/netip"
+	"os"
 	"runtime"
 	"strings"
 	"testing"
@@ -48,6 +49,9 @@ func TestDomainSet(t *testing.T) {
 }
 
 func TestRealData(t *testing.T) {
+	if _, err := os.Stat("../../../build/data"); err != nil {
+		t.Skip("no downloaded data: run build/fetch-data.ps1")
+	}
 	db, err := sql.Open("sqlite", ":memory:")
 	if err != nil {
 		t.Fatal(err)
