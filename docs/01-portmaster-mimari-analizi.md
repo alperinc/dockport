@@ -1,6 +1,6 @@
 # Portmaster mimari analizi (Windows yolu)
 
-Kaynak: [safing/portmaster](https://github.com/safing/portmaster) (GPL-3.0), yalnızca referans olarak incelendi; bu depoda bulunmaz.
+Kaynak: [safing/portmaster](https://github.com/safing/portmaster) (GPL-3.0), referans olarak incelendi; `internal/iphelper` ve `internal/socket` ondan uyarlandı. Kaynağın kendisi bu depoda bulunmaz.
 
 ## 1. Ağ bağlantıları nasıl yakalanıyor?
 
